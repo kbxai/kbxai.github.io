@@ -3,7 +3,7 @@ import { isPaused, reducedMotion } from './motion';
 
 const set = (k: string, v: string) => {
   const el = document.querySelector<HTMLElement>(`[data-hud="${k}"]`);
-  if (el) el.textContent = v;
+  if (el) { el.textContent = v; el.parentElement?.removeAttribute('hidden'); }
 };
 
 function jsKB(): number {

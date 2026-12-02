@@ -87,13 +87,16 @@ void main() {
   vec2 t = tone(s);
   float v = t.x * smoothstep(0.0, 0.5, s.a);
   float g = floor(clamp(v, 0.0, 1.0) * (uN - 1.0) + 0.5);
-  if (s.a < 0.02 || g < 1.0) { gl_FragColor = vec4(uInk + glow, 1.0); return; }
+  // transparent, premultiplied output: the page (and its section light) shows through between glyphs,
+  // so the figure has no box of its own
+  float ga = clamp(max(max(glow.r, glow.g), glow.b), 0.0, 1.0);
+  if (s.a < 0.02 || g < 1.0) { gl_FragColor = vec4(glow, ga); return; }
 
   vec2 local = p - cf * uCell;
   float a = texelFetch(uAtlas, ivec2(int(g) * int(uCell.x) + int(local.x), int(local.y)), 0).a;
   float alpha = a * clamp(0.35 + 1.1 * v, 0.0, 1.0);
   vec3 col = tint(v, t.y);
-  gl_FragColor = vec4(mix(uInk + glow, col, alpha), 1.0);
+  gl_FragColor = vec4(col * alpha + glow * (1.0 - alpha), alpha + ga * (1.0 - alpha));
 }`;
 
 /** Glyph strip at the exact device-pixel cell size (same drawing as the portrait's atlas). */
@@ -121,7 +124,7 @@ const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
 export async function startWorks(hosts: HTMLElement[], opts: Opts): Promise<() => void> {
   await document.fonts?.load('700 32px "JetBrains Mono"').catch(() => undefined);
-  const renderer = new WebGLRenderer({ antialias: false, alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+  const renderer = new WebGLRenderer({ antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'low-power', preserveDrawingBuffer: false });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.autoClear = true;
@@ -160,7 +163,7 @@ export async function startWorks(hosts: HTMLElement[], opts: Opts): Promise<() =
     const canvas = document.createElement('canvas');
     canvas.setAttribute('aria-hidden', 'true');
     canvas.className = 'w3d-canvas';
-    const ctx = canvas.getContext('2d', { alpha: false })!;
+    const ctx = canvas.getContext('2d')!;
     const labels = (work.labels ?? []).map((l) => {
       const el = document.createElement('span');
       el.className = `w3d-label${l.accent ? ' accent' : ''}`;
@@ -209,13 +212,14 @@ export async function startWorks(hosts: HTMLElement[], opts: Opts): Promise<() =
     slots.forEach((s) => (s.visible ? wake() : drawOnce(s)));
   };
 
-  // scroll progress: p reaches 1 when the figure's centre sits a little above the middle of the screen,
-  // q runs from there until the figure has left the top edge
+  // scroll progress: p reaches 1 as soon as the whole figure is on screen (with a small margin), so a figure
+  // you can fully see is never half built, e.g. after the Work link jumps here; q runs from a little above
+  // the middle of the screen until the figure has left the top edge
   const progress = (s: Slot) => {
     const r = s.host.getBoundingClientRect();
     const vh = window.innerHeight;
     const settle = vh * 0.56;
-    const p = clamp01((vh - r.top) / Math.max(1, vh - settle + r.height / 2));
+    const p = clamp01((vh - r.top) / Math.max(1, r.height + vh * 0.08));
     const q = clamp01((settle - (r.top + r.height / 2)) / Math.max(1, settle + r.height / 2));
     return { p, q };
   };
@@ -241,6 +245,7 @@ export async function startWorks(hosts: HTMLElement[], opts: Opts): Promise<() =
     u.uPool!.value = s.work.pool ?? [0.5, 0.55, 0.5, 0.48];
     renderer.render(glyphScene, glyphCam);
     // the drawing buffer is still intact within this task, so copy the bottom-left W x H region out now
+    s.ctx.clearRect(0, 0, s.w, s.h);
     s.ctx.drawImage(renderer.domElement, 0, canvasH - s.h, s.w, s.h, 0, 0, s.w, s.h);
     // DOM labels pinned to points in the scene: crisp text, readable by nobody but sighted users (aria-hidden)
     const anchors = s.work.labels ?? [];
@@ -297,7 +302,9 @@ export async function startWorks(hosts: HTMLElement[], opts: Opts): Promise<() =
       if (s.visible) {
         // jump straight to where the scroll is when a figure comes into view after a long jump
         const t = progress(s);
-        if (Math.abs(t.p - s.p) > 0.6) { s.p = t.p; s.q = t.q; }
+        // and draw that frame now: after the jump nothing is "moving", so the loop alone would keep showing
+        // the empty first frame (seen after the Work link on a fresh load)
+        if (Math.abs(t.p - s.p) > 0.6) { s.p = t.p; s.q = t.q; render(s, performance.now()); }
         wake();
       }
     }

@@ -135,10 +135,9 @@ async function messy(): Promise<Work> {
   let lastP = -1;
   return {
     scene: r.scene, camera: r.camera,
-    labels: [
-      { text: '0 s', below: true, at: () => new Vector3(-SX / 2, 0, SZ / 2 + 0.04) },
-      { text: '12 s', below: true, at: () => new Vector3(SX / 2, 0, SZ / 2 + 0.04), show: () => seg(lastP, 0.85, 1) },
-    ],
+    // no time-axis labels: the "12 s" end falls outside the frame, and a lone "0 s" read like a broken label.
+    // The caption under the figure says what it is.
+    labels: [],
     update(p, q, _t, pointer) {
       place(r, p, q, pointer);
       if (Math.abs(p - lastP) < 1e-4) return;

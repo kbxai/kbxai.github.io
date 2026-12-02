@@ -15,8 +15,10 @@ interface Props {
   title: string;
   description: string;
   preloadImage?: string;
+  /** the page ends with its own contact block, so the footer skips repeating name, town and email */
+  contactAbove?: boolean;
 }
-const { title, description, preloadImage } = Astro.props;
+const { title, description, preloadImage, contactAbove = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = new URL('/og.png', Astro.site).href;
 const person = {
@@ -29,7 +31,13 @@ const person = {
   alumniOf: { '@type': 'CollegeOrUniversity', name: 'Indian Institute of Technology Madras' },
   address: { '@type': 'PostalAddress', addressLocality: 'Ambala', addressRegion: 'Haryana', addressCountry: 'IN' },
   sameAs: [profile.links.github, profile.links.linkedin],
+  image: og,
+  // the skills already listed on the site (Toolkit), so search engines can match him to the roles he wants
+  knowsAbout: profile.skills
+    .filter((s) => ['LLM and GenAI', 'RAG', 'ML and Data', 'Languages'].includes(s.group))
+    .flatMap((s) => s.items),
 };
+const ogAlt = `${profile.name}: AI/LLM Engineer internship portfolio`;
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const nav = [
   { href: '/#work', label: 'Work', match: '' },
@@ -54,16 +62,20 @@ const nav = [
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="KBxAI" />
+    <meta property="og:locale" content="en_IN" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={ogAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={og} />
+    <meta name="twitter:image:alt" content={ogAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <script is:inline>
       try {
@@ -81,12 +93,12 @@ const nav = [
     <a class="skip" href="#main">Skip to content</a>
     <header class="top" id="top">
       <div class="wrap">
-        <a class="brand" href="/" aria-label={`${profile.name}, home`}><span class="kbx">KBx</span><span class="ai">AI</span></a>
+        <a class="brand" href="/" aria-label={`KBxAI, ${profile.name}, home`}><span class="kbx">KBx</span><span class="ai">AI</span></a>
         <nav aria-label="Main">
           {nav.map((n) => (
             <a class={n.cls} href={n.href} aria-current={n.match && path === n.match ? 'page' : undefined}>{n.label}</a>
           ))}
-          <button class="motion-toggle" type="button" id="motion-toggle" aria-label="Motion" aria-pressed="true" data-pending>
+          <button class="motion-toggle" type="button" id="motion-toggle" aria-pressed="true" data-pending>
             <span>Motion</span><span class="state">on</span>
           </button>
         </nav>
@@ -99,7 +111,7 @@ const nav = [
     <footer class="site">
       <div class="wrap">
         <div class="row">
-          <p>{profile.name}, {profile.location}. <a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+          {!contactAbove && <p>{profile.name}, {profile.location}. <a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
           <p><a href={profile.links.github}>GitHub</a> <span aria-hidden="true">/</span> <a href={profile.links.linkedin}>LinkedIn</a> <span aria-hidden="true">/</span> <a href="/resume/">Resume</a></p>
         </div>
         <p class="note">Built with Astro and three.js, with AI coding tools. Every number on this site is checked against my resume at build time.</p>

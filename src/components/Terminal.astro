@@ -2,8 +2,8 @@
 // Site-wide terminal: a launcher pill on every page opens it in a modal dialog (also "/" or Ctrl/Cmd+K).
 // Hidden without JS (all its content already exists as normal page sections).
 ---
-<button class="term-launch" type="button" id="term-launch" aria-haspopup="dialog" aria-controls="term-dialog" hidden>
-  <span class="prompt" aria-hidden="true">&gt;_</span><span>Ask the site</span><kbd aria-hidden="true">/</kbd>
+<button class="term-launch" type="button" id="term-launch" aria-haspopup="dialog" aria-controls="term-dialog" title="Ask the site (press /)" hidden>
+  <span class="prompt" aria-hidden="true">&gt;_</span><span class="label">Ask the site</span><kbd aria-hidden="true">/</kbd>
 </button>
 
 <dialog class="term-dialog" id="term-dialog" aria-labelledby="term-dialog-title" data-lenis-prevent>
@@ -27,12 +27,16 @@
 </dialog>
 
 <style>
-  .term-launch { position: fixed; left: 18px; bottom: 18px; z-index: 45; display: inline-flex; align-items: center; gap: 0.6rem; padding: 0.5rem 0.6rem 0.5rem 0.85rem; border-radius: 999px; background: rgba(12, 15, 16, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line-2); color: var(--paper); font: 600 var(--fs-xs)/1 var(--sans); cursor: pointer; transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+  /* bottom-right, compact: it lives in the page margin instead of on top of the left-aligned text column */
+  .term-launch { position: fixed; right: 18px; bottom: 18px; z-index: 45; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.5rem 0.6rem 0.5rem 0.85rem; border-radius: 999px; background: rgba(12, 15, 16, 0.88); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid var(--line-2); color: var(--paper); font: 600 var(--fs-xs)/1 var(--sans); cursor: pointer; transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
   .term-launch[hidden] { display: none; }
   .term-launch:hover { border-color: var(--accent); }
   .term-launch .prompt { font-family: var(--mono); color: var(--accent); font-size: var(--fs-xs); }
   .term-launch kbd { font: 400 var(--fs-xs)/1 var(--mono); color: var(--dim); border: 1px solid var(--line-2); border-radius: 6px; padding: 0.22rem 0.42rem; }
-  @media (hover: none) { .term-launch kbd { display: none; } .term-launch { padding-right: 0.95rem; } }
+  .term-launch .prompt { font-size: var(--fs-sm); }
+  /* the label stays as the accessible name; on screen the >_ glyph and the / key say it */
+  .term-launch .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (hover: none), (max-width: 860px) { .term-launch kbd { display: none; } .term-launch { width: 44px; padding: 0; } }
 
   .term-dialog { padding: 0; border: 0; background: transparent; color: inherit; width: min(760px, calc(100vw - 32px)); max-width: none; max-height: min(78vh, 720px); overflow: visible; }
   .term-dialog::backdrop { background: rgba(0, 0, 0, 0.66); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }

@@ -9,7 +9,10 @@ interface Project {
 }
 interface Props { project: Project }
 const { project: p } = Astro.props;
-const isLive = p.metric.label === 'live';
+// every project with a demo link says so (the hero counts three live demos), whatever its metric is
+const isLive = p.metric.label === 'live' || Boolean(p.links.demo);
+// the big number is kept for measured model scores; a count like "3 roles" stays in the summary instead
+const isScore = /F1/.test(p.metric.label);
 // What each 3D figure shows. Only the spectrogram is real data; the rest say they are illustrations.
 const W3D: Record<string, string> = {
   'interview-intelligence-ai': 'Illustration: a resume and a job description go in; a report with answers, ranked skill gaps and a prep plan comes out.',
@@ -29,9 +32,12 @@ const W3D: Record<string, string> = {
   <div class="text">
     <p class="meta"><span>{p.context}</span><span class="dim">{p.dates}</span></p>
     <h3><a href={`/projects/${p.slug}/`}>{p.title}</a></h3>
-    <p class="metric" aria-label={isLive ? 'Has a live demo' : `${p.metric.label} ${p.metric.value}`}>
-      {isLive ? <><span class="live" aria-hidden="true"></span>Live demo</> : <><span class="v">{p.metric.value}</span> <span class="l">{p.metric.label}</span></>}
-    </p>
+    {(isLive || isScore) && (
+      <p class="metric">
+        {isScore && <span class="score"><span class="v">{p.metric.value}</span> <span class="l">{p.metric.label}</span></span>}
+        {isLive && <span class="is-live"><span class="live" aria-hidden="true"></span>Live demo</span>}
+      </p>
+    )}
     <p class="sum">{p.summary}</p>
     <ul class="stack" aria-label="Stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
     <p class="actions">
@@ -59,15 +65,19 @@ const W3D: Record<string, string> = {
   .w3d-cap { margin-top: 0.8rem; font-size: var(--fs-xs); color: var(--dim); max-width: 56ch; visibility: hidden; }
   .fig-col:has(.w3d.w3d-on) .w3d-cap { visibility: visible; }
   .text { display: flex; flex-direction: column; gap: 0.9rem; min-width: 0; }
-  .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: var(--fs-sm); color: var(--muted); }
+  /* one loud line per row (the title); everything else steps down to the muted and dim greys */
+  .meta { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-size: var(--fs-sm); color: var(--dim); }
   h3 a { text-decoration: none; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; transition: background-size var(--t-base) var(--ease), color var(--t-fast) var(--ease); }
   h3 a:hover { color: var(--paper); background-size: 100% 1px; }
-  .metric { display: flex; align-items: baseline; gap: 0.5rem; color: var(--muted); font-size: var(--fs-sm); }
-  .metric .v { font-family: var(--serif); font-size: var(--fs-xl); color: var(--accent); line-height: 1; }
+  .metric { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1.6rem; color: var(--muted); font-size: var(--fs-sm); }
+  .metric .score { display: inline-flex; align-items: baseline; gap: 0.5rem; }
+  .metric .is-live { display: inline-flex; align-items: center; gap: 0.5rem; }
+  .metric .v { font-family: var(--serif); font-size: 1.75rem; color: var(--accent); line-height: 1; }
   .live { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); align-self: center; }
-  .sum { max-width: 52ch; }
-  .stack { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; margin: 0; }
-  .stack li { font-family: var(--mono); font-size: var(--fs-xs); color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: 0.2rem 0.65rem; }
+  .sum { max-width: 52ch; color: var(--muted); }
+  /* the stack as one quiet line of text, not a row of outlined pills */
+  .stack { list-style: none; display: flex; flex-wrap: wrap; gap: 0.2rem 0.55em; padding: 0; margin: 0; font-family: var(--mono); font-size: var(--fs-xs); color: var(--dim); }
+  .stack li:not(:last-child)::after { content: ','; }
   .actions { margin-top: 0.3rem; font-size: var(--fs-sm); }
   @media (max-width: 860px) {
     .row { grid-template-columns: minmax(0, 1fr); }

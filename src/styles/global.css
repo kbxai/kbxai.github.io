@@ -95,10 +95,16 @@ code, kbd { font-family: var(--mono); font-size: 0.86em; color: var(--accent); }
 .motion-toggle:hover { color: var(--paper); }
 .motion-toggle .state { color: var(--paper); }
 .motion-toggle[data-pending] { visibility: hidden; }
+/* a setting, not a page: a hairline sets it apart from the links */
+.top nav .motion-toggle { margin-left: 0.2rem; padding-left: 1.4rem; border-left: 1px solid var(--line-2); }
 @media (max-width: 720px) {
   .top .wrap { height: 60px; gap: 1rem; }
   .top nav { gap: 0.9rem; }
   .top nav .hide-sm { display: none; }
+  /* 44px tap targets inside the 60px bar */
+  .top nav a { padding: 10px 0; }
+  .motion-toggle { min-height: 44px; }
+  .top nav .motion-toggle { margin-left: 0; padding-left: 0.9rem; }
 }
 @media (max-width: 400px) {
   .brand { font-size: var(--fs-md); }
@@ -134,7 +140,8 @@ section { position: relative; scroll-margin-top: 72px; }
 :root[data-motion='paused'] [data-reveal] { opacity: 1 !important; }
 
 /* Key-value lists */
-.kv { display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 1fr); gap: 0.8rem 2rem; margin: 0; }
+/* one label width for every key-value list on the site, so values share one edge */
+.kv { display: grid; grid-template-columns: minmax(0, 10rem) minmax(0, 1fr); gap: 0.8rem 2rem; margin: 0; }
 .kv dt { color: var(--dim); font-size: var(--fs-sm); }
 .kv dd { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 600px) { .kv { grid-template-columns: 1fr; gap: 0.15rem; } .kv dd { margin-bottom: 0.9rem; } }
@@ -152,6 +159,7 @@ footer.site .row { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; justify-co
 footer.site a { color: var(--muted); }
 footer.site .hud { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 1rem 0 0; font-family: var(--mono); font-size: var(--fs-xs); }
 footer.site .hud div { display: flex; gap: 0.4rem; }
+footer.site .hud div[hidden] { display: none; }
 footer.site .hud dt { color: var(--dim); }
 footer.site .hud dd { margin: 0; color: var(--muted); }
 footer.site .hud dd:empty::before { content: '…'; }

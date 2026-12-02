@@ -12,6 +12,7 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
 ---
 <Base
   preloadImage="/field/still.webp"
+  contactAbove
   title="Kartik Bajaj | AI/LLM Engineer intern | IIT Madras"
   description="Kartik Bajaj, IIT Madras BS Data Science student seeking an AI/LLM Engineer internship. Live LLM apps, a Macro F1 0.954 audio classifier, projects, resume and contact."
 >
@@ -136,10 +137,15 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
   .hero-copy { position: relative; width: 100%; padding-bottom: clamp(5rem, 12vh, 7rem); }
   .hero-copy > * { max-width: 40rem; }
   .kicker { color: var(--muted); margin-bottom: 1.2rem; }
-  .name { font-size: var(--fs-display); line-height: 0.88; letter-spacing: -0.04em; margin: 0 0 1.8rem; max-width: none; }
+  /* -0.03em pulls the K's stem (not its side bearing) onto the text column's edge */
+  .name { font-size: var(--fs-display); line-height: 0.88; letter-spacing: -0.04em; margin: 0 0 1.8rem -0.03em; max-width: none; }
   .name .line { display: block; overflow: clip; padding-bottom: 0.12em; margin-bottom: -0.12em; }
-  .name .indent { padding-left: 0.6em; }
+  /* indent chosen so the last j of Bajaj ends flush with the k of Kartik: the name reads as one block */
+  .name .indent { padding-left: 0.65em; }
   .lead { font-size: var(--fs-lg); color: var(--muted); max-width: 36rem; margin-bottom: 2rem; }
+  /* the secondary action matches the button label's size and weight, so it never reads louder */
+  .hero-copy .link { font-size: var(--fs-sm); font-weight: 600; }
+  .hero-copy .actions { align-items: baseline; }
 
   /* Hero entrance: one short rise, no blur (text is in the DOM from the first byte, so LCP is unaffected) */
   @media (prefers-reduced-motion: no-preference) {
@@ -151,23 +157,30 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
 
   @media (max-width: 860px) {
     .hero { min-height: 0; grid-template-rows: auto auto; padding-top: 60px; }
-    .art { position: relative; top: 0; width: 100%; height: min(112vw, 580px); }
+    .art { position: relative; top: 0; width: 100%; height: min(88vw, 440px); }
     .art::after { background: linear-gradient(0deg, var(--ink) 0%, transparent 30%); }
     .hero-copy { margin-top: -4.5rem; padding-bottom: 1rem; }
+  }
+  /* phones: the name is the anchor and the actions land above the fold */
+  @media (max-width: 600px) {
+    .name { font-size: min(24.5vw, 7.5rem); }
+    .lead { font-size: var(--fs-md); margin-bottom: 1.6rem; }
   }
 
   .rows { border-bottom: 1px solid var(--line); }
 
   /* About */
-  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 3rem clamp(2rem, 6vw, 5rem); border-top: 1px solid var(--line); padding-top: 2.5rem; margin-top: clamp(2rem, 5vw, 3rem); }
+  /* same columns and gap as the project rows, so Toolkit starts on the project text edge */
+  .about { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 3rem clamp(1.75rem, 5vw, 5rem); border-top: 1px solid var(--line); padding-top: 2.5rem; margin-top: clamp(2rem, 5vw, 3rem); }
   .about-main { display: grid; gap: 1.4rem; align-content: start; }
   .about-lead { font-size: var(--fs-lg); max-width: 40ch; }
   .about-main .muted { max-width: 52ch; }
-  .edu { grid-template-columns: minmax(0, 8rem) minmax(0, 1fr); margin-top: 0.6rem; }
-  .side-title { font-size: var(--fs-lg); font-family: var(--sans); font-weight: 600; letter-spacing: 0; margin-bottom: 1.2rem; }
-  .tools { grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.6rem 1.5rem; font-size: var(--fs-sm); }
+  .edu { margin-top: 0.6rem; }
+  .side-title { font-size: 1.75rem; margin-bottom: 1.2rem; }
+  .tools { gap: 0.6rem 2rem; font-size: var(--fs-sm); }
   .more { margin-top: 2rem; font-size: var(--fs-sm); }
   @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { .tools { gap: 0.15rem; } }
 
   /* Ask */
   .ask { display: grid; gap: 1.1rem; max-width: 52rem; }
@@ -183,9 +196,11 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
   @media (max-width: 520px) { .ask-bar .who { display: none; } }
 
   /* Contact */
-  .mail { display: inline-block; font-family: var(--serif); font-size: var(--fs-2xl); letter-spacing: -0.02em; line-height: 1.1; text-decoration: none; margin-bottom: 3rem; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat; transition: background-size var(--t-base) var(--ease), color var(--t-fast) var(--ease); overflow-wrap: anywhere; }
+  /* 7.8vw keeps the whole address on one line down to a 360px phone, with air before the right margin */
+  .mail { display: inline-block; font-family: var(--serif); font-size: min(var(--fs-2xl), 7.8vw); letter-spacing: -0.02em; line-height: 1.1; text-decoration: none; margin-bottom: 3rem; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat; transition: background-size var(--t-base) var(--ease), color var(--t-fast) var(--ease); overflow-wrap: anywhere; }
   .mail:hover { background-size: 100% 2px; color: var(--paper); }
-  .contact .kv { max-width: 860px; border-top: 1px solid var(--line); padding-top: 2rem; }
+  /* full-width rule, like every other section divider */
+  .contact .kv { border-top: 1px solid var(--line); padding-top: 2rem; }
 </style>
 
 <script>
