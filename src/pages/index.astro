@@ -14,7 +14,7 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
   preloadImage="/field/still.webp"
   contactAbove
   title="Kartik Bajaj | AI/LLM Engineer intern | IIT Madras"
-  description="Kartik Bajaj, IIT Madras BS Data Science student seeking an AI/LLM Engineer internship. Live LLM apps, a Macro F1 0.954 audio classifier, projects, resume and contact."
+  description="Kartik Bajaj, IIT Madras Data Science student looking for an AI/LLM Engineer internship. Live LLM apps and a music genre classifier that scored 0.954 Macro F1."
 >
   <section class="hero" aria-labelledby="name">
     <div class="art"><Portrait /></div>
@@ -25,7 +25,7 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
         <span class="line indent"><span class="rise" style="--d:100ms">{rest.join(' ')}</span></span>
       </h1>
       <p class="lead rise" style="--d:160ms">
-        I build LLM apps and noise-robust ML models. My audio classifier scored a Macro F1 of{' '}<span class="accent">{mm.metric.value}</span>{' '}in a private IITM Kaggle competition, and three of my projects have live demos.
+        I study Data Science at IIT Madras and build LLM apps. My genre classifier scored a Macro F1 of{' '}<span class="accent">{mm.metric.value}</span>{' '}on noisy music mashups in a private IITM Kaggle competition.
       </p>
       <div class="actions rise" style="--d:220ms">
         <a class="btn solid" href="/resume/">Read my resume</a>
@@ -37,7 +37,7 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
   <section id="work" class="block lit" aria-labelledby="work-title">
     <div class="wrap">
       <h2 id="work-title" class="section-title" data-reveal>Selected work</h2>
-      <p class="section-lede">Five projects, in the same order as my resume. Each page shows what I measured and what is still missing.</p>
+      <p class="section-lede">Five projects. Open one to see how it works and what is still missing.</p>
       <div class="rows" id="projects">
         {projects.map((p) => <ProjectRow project={p} />)}
       </div>
@@ -50,12 +50,14 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
       <div class="about">
         <div class="about-main">
           <p class="about-lead">
-            I study Data Science at IIT Madras and build applied LLM and ML systems. In Interview Intelligence AI, Gemini’s output
-            is held to a Zod JSON schema before anything reaches the user, behind JWT auth, a token blacklist and rate limiting.
-            For Messy Mashup I grouped validation folds by song (5-fold StratifiedGroupKFold) so no song leaked between folds.
-            My deployment agent checks the live URL after every deploy.
+            I’m doing the IIT Madras BS in Data Science online, from home in Ambala, Haryana. I’ve done the machine learning,
+            deep learning and NLP courses, and my projects are where I try those ideas out.
           </p>
-          <p class="muted">{profile.aiAssisted}</p>
+          <p class="muted">
+            I like to check that a result is real before I trust it. In Messy Mashup I grouped validation folds by song, so the
+            same song could never sit in both training and validation. In Interview Intelligence AI, Gemini has to answer in a
+            Zod schema before anything reaches the page.
+          </p>
           <dl class="kv edu">
             <dt>Studying</dt><dd>{iitm.degree}, IIT Madras. {sentence(iitm.detail)}</dd>
             <dt>Before that</dt><dd>{school.degree}, {school.institution}. {sentence(school.detail)}</dd>
@@ -76,8 +78,8 @@ const sentence = (s: string) => s.replaceAll(' | ', '. ') + '.';
     <div class="wrap">
       <h2 id="term-title" class="section-title" data-reveal>Ask the site</h2>
       <p class="section-lede">
-        A small terminal that knows this site. Type <code>help</code>, or ask about my work; answers come only from the facts
-        here. It is on every page: use the button in the corner or press <kbd>/</kbd>.
+        A small terminal that answers questions about my work from what is on this site. Type <code>help</code> to start.
+        It is on every page too: press <kbd>/</kbd> or use the button in the corner.
       </p>
       <div class="ask" data-term-ui hidden>
         <button class="ask-bar" type="button" data-term-open>

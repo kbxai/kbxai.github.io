@@ -17,7 +17,12 @@
       "label": "live",
       "value": "LLM app"
     },
-    "summary": "Turns a resume and a job description into an interview report with evidence-grounded answers, ranked skill gaps and a prep plan.",
+    "result": "Live demo on Vercel",
+    "summary": "Give it a resume and a job description and it writes an interview report: questions with suggested answers, skill gaps ranked by severity and a prep plan.",
+    "story": [
+      "The backend sends the resume and the job description to Gemini and asks for the report in a fixed shape. That shape is a Zod schema turned into JSON Schema, so Gemini has to answer in it before anything reaches the page.",
+      "Every report belongs to one user. Login uses JWT, logging out puts the token on a blacklist so it can't be used again, and the API is rate limited. The app can also export an ATS-style resume as a PDF, which meant running headless Chrome (Puppeteer) inside the Docker image. The frontend is on Vercel and the backend on Render."
+    ],
     "bullets": [
       "Developed a full-stack app that turns a resume and job description into an interview report (evidence-grounded answers, skill gaps by severity, prep plan), with Gemini output constrained by a Zod JSON schema.",
       "Secured the API with JWT authentication, a token blacklist for logout, rate limiting and per-user report isolation.",
@@ -25,7 +30,7 @@
     ],
     "results": [],
     "limitations": [
-      "No automated check of how good or correct the AI answers are yet.",
+      "Nothing checks yet whether the AI's answers are good or correct.",
       "Tests are limited to two backend smoke tests."
     ],
     "links": {
@@ -49,7 +54,13 @@
       "label": "Macro F1",
       "value": "0.954"
     },
-    "summary": "Classifies 10 music genres from noisy 30-second mashups; final leaderboard Macro F1 0.954.",
+    "result": "Macro F1 0.954 on the final leaderboard",
+    "summary": "Names the genre of a 30-second clip even when it is several songs layered over background noise. Scored 0.954 Macro F1 on the final leaderboard.",
+    "story": [
+      "The training data was clean: 1,000 songs, 100 per genre, each split into drums, vocals, bass and other stems. The 3,020 test clips were nothing like that. Each one was a mashup of overlapping stems with ESC-50 background noise on top, so a model trained on the clean stems would be tested on sound it had never heard.",
+      "So I built training data that sounds like the test set. Each clip mixes 4 songs of the same genre with ESC-50 noise at a random level, and I made 10,000 of them. For validation I used 5-fold StratifiedGroupKFold grouped by song, so the same song never showed up in both training and validation.",
+      "MFCC features with Random Forest and Gradient Boosting stopped at about 0.45-0.49 Macro F1. Log-mel spectrograms and fine-tuned pretrained models did far better: ResNet-50 reached about 0.92 and the Audio Spectrogram Transformer about 0.96 on validation. The final submission blends the two 60/40 (AST/ResNet-50) with test-time augmentation and scored 0.954 on the leaderboard."
+    ],
     "bullets": [
       "Closed a train/test distribution gap by synthesizing 10,000 noisy training clips from 1,000 clean stems with ESC-50 background noise, validated with 5-fold StratifiedGroupKFold grouped by song to prevent leakage.",
       "Raised validation Macro F1 from ~0.45-0.49 (MFCC, Random Forest/Gradient Boosting) to ~0.92 (ResNet-50) and ~0.96 (Audio Spectrogram Transformer) by fine-tuning pretrained models on log-mel spectrograms.",
@@ -74,7 +85,8 @@
       }
     ],
     "limitations": [
-      "Competition data is private and not included in the repo."
+      "The competition data is private, so it is not in the repo.",
+      "The live demo runs the AST alone on CPU, not the 0.954 ensemble."
     ],
     "links": {
       "demo": "https://huggingface.co/spaces/24f2007692/audio-classifier-genai",
@@ -97,14 +109,19 @@
       "label": "live",
       "value": "LLM agent"
     },
-    "summary": "Turns a natural-language brief into a static web app with an LLM, then creates or updates a GitHub repository and enables GitHub Pages.",
+    "result": "Live demo on Hugging Face Spaces",
+    "summary": "Describe a web page in plain English. An LLM writes it, the agent pushes it to a GitHub repo, turns on GitHub Pages and waits until the page is live.",
+    "story": [
+      "FastAPI checks the brief with Pydantic and starts the work as a background task, so the request returns straight away. An LLM, called through an OpenAI-compatible API, writes the static site. The service then creates a GitHub repository, or updates an existing one, and turns on GitHub Pages.",
+      "GitHub Pages can take a while to go live after a push, so the agent polls the URL until it answers. It also takes revision requests: send a change for an existing repo and it updates the code and deploys again."
+    ],
     "bullets": [
       "Created a FastAPI service that turns a natural-language brief into a static web app using an LLM (OpenAI-compatible API), then creates or updates a GitHub repository and enables GitHub Pages.",
       "Verified each deployment by polling the live URL, ran generation as background tasks, validated requests with Pydantic, and supported revision requests on existing repositories."
     ],
     "results": [],
     "limitations": [
-      "Generation runs as in-process background tasks (no external job queue).",
+      "Generation runs as background tasks inside the same process. There is no external job queue.",
       "No automated tests in the repo yet."
     ],
     "links": {
@@ -129,7 +146,12 @@
       "label": "roles",
       "value": "3"
     },
-    "summary": "Role-based appointment system (admin, doctor, patient) with server-side double-booking checks and scheduled jobs.",
+    "result": "3 roles: admin, doctor, patient",
+    "summary": "A hospital appointment system for admins, doctors and patients, with double-booking checks on the server and daily reminders.",
+    "story": [
+      "This was my project for IITM's Modern Application Development 2 course. Admins, doctors and patients each log in with JWT and get their own role. When a patient books, the server checks whether that doctor's slot is already taken and refuses a second booking for it.",
+      "Two jobs run on a schedule with Celery Beat and Redis: appointment reminders every day at 08:00, and a monthly report."
+    ],
     "bullets": [
       "Implemented a role-based (admin, doctor, patient) appointment system with JWT authentication and server-side double-booking checks.",
       "Scheduled Celery Beat jobs on Redis: daily 08:00 appointment reminders and a monthly report."
@@ -156,7 +178,12 @@
       "label": "Macro F1",
       "value": "0.8295"
     },
-    "summary": "Multi-class comment classification; compared 8 models on TF-IDF features, best Macro F1 0.8295 from a voting ensemble.",
+    "result": "Macro F1 0.8295",
+    "summary": "Sorts comments into categories. I compared 8 models on TF-IDF features, and a voting ensemble came out on top at 0.8295 Macro F1.",
+    "story": [
+      "The task came from an IITM ML competition: put each comment in the right category. Every model worked on the same TF-IDF features of the text.",
+      "LightGBM (0.7386) and an MLP (0.7460) both finished well behind a voting ensemble of SGD, bagged Logistic Regression and SVC, which reached 0.8295 Macro F1."
+    ],
     "bullets": [
       "Compared 8 models on TF-IDF features; a voting ensemble of SGD, bagged Logistic Regression and SVC reached Macro F1 0.8295, ahead of LightGBM (0.7386) and an MLP (0.7460)."
     ],
@@ -175,7 +202,7 @@
       }
     ],
     "limitations": [
-      "Notebook project; no deployed demo."
+      "It is a notebook project, so there is no live demo."
     ],
     "links": {
       "github": "https://github.com/kbxai/Comment-Category-Prediction-Challenge"

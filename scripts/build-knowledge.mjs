@@ -7,8 +7,8 @@ const knowledge = {
   generatedAt: new Date().toISOString(),
   source: 'kbxai.github.io src/data (verified against resume by scripts/check-facts.mjs)',
   profile,
-  projects: projects.map(({ slug, title, context, dates, stack, metric, summary, bullets, results, limitations, links }) => ({
-    slug, title, context, dates, stack, metric, summary, bullets, results, limitations, links,
+  projects: projects.map(({ slug, title, context, dates, stack, metric, result, summary, story, bullets, results, limitations, links }) => ({
+    slug, title, context, dates, stack, metric, result, summary, story, bullets, results, limitations, links,
   })),
 };
 await writeFile(new URL('../public/knowledge.json', import.meta.url), JSON.stringify(knowledge) + '\n');

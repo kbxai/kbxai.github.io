@@ -12,9 +12,36 @@ export function getStaticPaths() {
 const { p } = Astro.props as { p: (typeof projects)[number] };
 const i = projects.findIndex((x) => x.slug === p.slug);
 const next = projects[(i + 1) % projects.length]!;
-const isLive = p.metric.label === 'live';
+const isScore = /F1/.test(p.metric.label);
+// names and ranges with a number in them (ResNet-50, 5-fold, 0.45-0.49) never break at their hyphen
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const keepTogether = (s: string) => esc(s).replace(/[^\s]*\d[^\s]*-[^\s]+|[^\s]+-\d[^\s]*/g, (m) => `<span class="nowrap">${m}</span>`);
+const site = Astro.site!;
+const url = new URL(`/projects/${p.slug}/`, site).href;
+// one structured-data block per project page: the source code, its author and (if there is one) the live app
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareSourceCode',
+    name: p.title,
+    description: p.summary,
+    url,
+    codeRepository: p.links.github,
+    keywords: p.stack.join(', '),
+    author: { '@type': 'Person', name: profile.name, url: site.href },
+    ...(p.links.demo ? { targetProduct: { '@type': 'SoftwareApplication', name: p.title, url: p.links.demo, applicationCategory: 'WebApplication' } } : {}),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Work', item: new URL('/#work', site).href },
+      { '@type': 'ListItem', position: 2, name: p.title, item: url },
+    ],
+  },
+];
 ---
-<Base title={`${p.title} | Kartik Bajaj`} description={`${p.summary} ${p.context}, ${p.dates}.`}>
+<Base title={`${p.title} | Kartik Bajaj`} description={p.summary} schema={schema}>
   <article class="wrap proj" aria-labelledby="t">
     <p class="back"><a class="link" href="/#work">All work</a></p>
     <header class="head">
@@ -32,7 +59,7 @@ const isLive = p.metric.label === 'live';
     <div class="grid">
       <div class="facts">
         <dl class="kv">
-          <dt>Result</dt><dd>{isLive ? `Live ${p.metric.value}` : <span class="accent">{p.metric.label} {p.metric.value}</span>}</dd>
+          <dt>Result</dt><dd>{isScore ? <span class="accent">{p.result}</span> : p.result}</dd>
           <dt>Stack</dt><dd>{p.stack.join(', ')}</dd>
           <dt>Context</dt><dd>{p.context}</dd>
           <dt>When</dt><dd>{p.dates}</dd>
@@ -42,8 +69,8 @@ const isLive = p.metric.label === 'live';
     </div>
 
     <section aria-labelledby="what">
-      <h2 id="what" data-reveal>What I built</h2>
-      <ul class="bullets">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+      <h2 id="what" data-reveal>How it works</h2>
+      <div class="story">{p.story.map((s) => <p set:html={keepTogether(s)} />)}</div>
     </section>
 
     {p.results.length > 0 && (
@@ -61,7 +88,6 @@ const isLive = p.metric.label === 'live';
     <section aria-labelledby="lim">
       <h2 id="lim" data-reveal>Limits</h2>
       <ul class="bullets">{p.limitations.map((l) => <li>{l}</li>)}</ul>
-      <p class="note muted">{profile.aiAssisted}</p>
     </section>
 
     <a class="next" href={`/projects/${next.slug}/`}>
@@ -85,7 +111,9 @@ const isLive = p.metric.label === 'live';
   .bullets { margin: 0; padding: 0; list-style: none; display: grid; gap: 1.1rem; }
   .bullets li { padding-left: 1.4rem; position: relative; max-width: 60ch; }
   .bullets li::before { content: ''; position: absolute; left: 0; top: 0.72em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
-  .note { margin-top: 1.5rem; font-size: var(--fs-sm); max-width: 60ch; }
+  .story { display: grid; gap: 1.2rem; }
+  .story p { max-width: 62ch; }
+  .story :global(.nowrap) { white-space: nowrap; }
   .next { display: flex; flex-direction: column; gap: 0.5rem; margin-top: clamp(4rem, 9vw, 7rem); padding: 2.5rem 0 0; border-top: 1px solid var(--line); text-decoration: none; }
   .next-title { font-family: var(--serif); font-size: var(--fs-xl); letter-spacing: -0.02em; line-height: 1.05; transition: color var(--t-fast) var(--ease); }
   .next:hover .next-title { color: var(--accent); }

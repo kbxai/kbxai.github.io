@@ -17,8 +17,10 @@ interface Props {
   preloadImage?: string;
   /** the page ends with its own contact block, so the footer skips repeating name, town and email */
   contactAbove?: boolean;
+  /** extra JSON-LD blocks for this page (a project page describes its project) */
+  schema?: object[];
 }
-const { title, description, preloadImage, contactAbove = false } = Astro.props;
+const { title, description, preloadImage, contactAbove = false, schema = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const og = new URL('/og.png', Astro.site).href;
 const person = {
@@ -77,6 +79,7 @@ const nav = [
     <meta name="twitter:image" content={og} />
     <meta name="twitter:image:alt" content={ogAlt} />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    {schema.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
     <script is:inline>
       try {
         if (localStorage.getItem('kb.motion') === 'paused') document.documentElement.dataset.motion = 'paused';
@@ -114,7 +117,7 @@ const nav = [
           {!contactAbove && <p>{profile.name}, {profile.location}. <a href={`mailto:${profile.email}`}>{profile.email}</a></p>}
           <p><a href={profile.links.github}>GitHub</a> <span aria-hidden="true">/</span> <a href={profile.links.linkedin}>LinkedIn</a> <span aria-hidden="true">/</span> <a href="/resume/">Resume</a></p>
         </div>
-        <p class="note">Built with Astro and three.js, with AI coding tools. Every number on this site is checked against my resume at build time.</p>
+        <p class="note">Built with Astro and three.js.</p>
         <Hud />
       </div>
     </footer>

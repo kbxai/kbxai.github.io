@@ -29,4 +29,4 @@ npx astro preview --port 4330 & E2E_BASE=http://127.0.0.1:4330 python tests/e2e/
 LCP at most 2.5 s, INP at most 200 ms, CLS at most 0.1; three.js chunk loaded after first paint (about 138 KB gzipped); contrast at least 4.5:1 without glow; `prefers-reduced-motion` and a pause button stop all animation.
 
 ## Credits
-Fonts: Newsreader, Atkinson Hyperlegible Next, JetBrains Mono (SIL OFL 1.1). Built with AI coding tools (Claude Code, Google Antigravity); designed, reviewed and maintained by Kartik.
+Fonts: Newsreader, Atkinson Hyperlegible Next, JetBrains Mono (SIL OFL 1.1).

@@ -16,7 +16,6 @@
     "Live LLM app: resume + job description in, interview report out (Gemini, schema-validated output)",
     "Three live demos: Vercel and two Hugging Face Spaces"
   ],
-  "aiAssisted": "I build with AI coding tools (Claude Code, Google Antigravity). I design the flow, choose the stack, review the code, and can explain every part.",
   "education": [
     {
       "institution": "Indian Institute of Technology Madras",
